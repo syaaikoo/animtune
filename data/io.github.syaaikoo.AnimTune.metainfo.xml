@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.syaaikoo.AnimTune</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>AnimTune</name>
+  <summary>Tune GNOME Shell animation speed, including software rendering</summary>
+  <description>
+    <p>
+      AnimTune controls GNOME Shell's animation slow-down factor and keeps
+      animations enabled on machines without a 3D GPU. It supports live
+      changes through a GNOME Shell extension and persistent system-wide
+      configuration through a systemd user drop-in.
+    </p>
+    <p>Features:</p>
+    <ul>
+      <li>Adjust animation speed from 0.1x to 50x</li>
+      <li>Force animations on llvmpipe / software rendering</li>
+      <li>Optional llvmpipe thread tuning</li>
+      <li>User mode without root, system mode through polkit</li>
+      <li>CLI and GTK4/libadwaita GUI</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.syaaikoo.AnimTune.desktop</launchable>
+  <url type="homepage">https://github.com/syaaikoo/animtune</url>
+  <url type="bugtracker">https://github.com/syaaikoo/animtune/issues</url>
+  <developer id="io.github.syaaikoo">
+    <name>Airaa Cheisyaa</name>
+  </developer>
+  <releases>
+    <release version="0.1.0" date="2026-12-05">
+      <description>
+        <p>Initial release.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

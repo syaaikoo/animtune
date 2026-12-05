@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (Python 3.12)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglib2.0-bin gjs desktop-file-utils
+      - name: Validate GSettings schema
+        run: make schema
+      - name: Run unit tests
+        run: make test
+      - name: Check extension syntax
+        run: make jscheck
+      - name: Validate desktop entry
+        run: desktop-file-validate data/io.github.syaaikoo.AnimTune.desktop
+
+  deb:
+    name: Build .deb
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libglib2.0-bin
+      - name: Build package
+        run: make deb
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: animtune-deb
+          path: dist/*.deb
+          if-no-files-found: error

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=AnimTune
+GenericName=GNOME Animation Tuner
+Comment=Atur kecepatan animasi GNOME Shell, termasuk tanpa GPU 3D
+Exec=animtune-gui
+Icon=io.github.syaaikoo.AnimTune
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;GTK;
+Keywords=animation;speed;slow;gnome;llvmpipe;accessibility;
+StartupNotify=true

@@ -1,0 +1,10 @@
+{
+  "uuid": "animtune@syaaikoo.github.io",
+  "name": "AnimTune",
+  "description": "Atur kecepatan animasi GNOME Shell dan paksa animasi tetap aktif saat memakai rendering software (llvmpipe).",
+  "shell-version": ["46", "47", "48", "49", "50"],
+  "settings-schema": "io.github.syaaikoo.AnimTune",
+  "gettext-domain": "animtune",
+  "url": "https://github.com/syaaikoo/animtune",
+  "version": 1
+}

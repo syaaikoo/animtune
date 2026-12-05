@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="io.github.syaaikoo.AnimTune" path="/io/github/syaaikoo/AnimTune/">
+    <key name="slowdown-factor" type="d">
+      <default>1.0</default>
+      <range min="0.1" max="50.0"/>
+      <summary>Animation slow-down factor</summary>
+      <description>
+        Multiplier applied to GNOME Shell animation durations.
+        Values greater than 1 slow animations down; values below 1 speed
+        them up. The default is 1.0.
+      </description>
+    </key>
+    <key name="force-animations" type="b">
+      <default>true</default>
+      <summary>Force animations</summary>
+      <description>
+        Keep GNOME Shell animations enabled even when Mutter detects
+        software rendering (llvmpipe), a VNC session, or a remote desktop
+        session that requested animations to be disabled.
+      </description>
+    </key>
+    <key name="llvmpipe-threads" type="i">
+      <default>0</default>
+      <range min="0" max="32"/>
+      <summary>llvmpipe worker threads</summary>
+      <description>
+        Optional LP_NUM_THREADS value for the systemd drop-in. 0 means
+        "do not set it" (Mesa chooses automatically).
+      </description>
+    </key>
+  </schema>
+</schemalist>

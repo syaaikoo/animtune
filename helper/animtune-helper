@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Entry point for the privileged AnimTune helper.
+
+When run from a git checkout, add ``src/`` to sys.path.  When installed by
+the .deb package, ``animtune`` is already importable from dist-packages.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+_here = Path(__file__).resolve()
+_repo_src = _here.parents[1] / "src"
+if _repo_src.is_dir():
+    sys.path.insert(0, str(_repo_src))
+
+from animtune.helper import main  # noqa: E402
+
+raise SystemExit(main())

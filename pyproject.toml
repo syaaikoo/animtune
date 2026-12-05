@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "animtune"
+dynamic = ["version"]
+description = "Tune GNOME Shell animation speed, including software rendering"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [
+  {name = "Airaa Cheisyaa", email = "182277486+syaaikoo@users.noreply.github.com"},
+]
+keywords = [
+  "gnome",
+  "gnome-shell",
+  "animations",
+  "accessibility",
+  "llvmpipe",
+  "software-rendering",
+  "wayland",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: X11 Applications :: GTK",
+  "Environment :: Wayland",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Desktop Environment :: Gnome",
+  "Topic :: System :: Systems Administration",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "black>=24",
+  "pytest>=8",
+  "ruff>=0.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/syaaikoo/animtune"
+Repository = "https://github.com/syaaikoo/animtune"
+Issues = "https://github.com/syaaikoo/animtune/issues"
+Changelog = "https://github.com/syaaikoo/animtune/blob/main/CHANGELOG.md"
+
+[project.scripts]
+animtune = "animtune.cli:main"
+animtune-gui = "animtune.gui:main"
+animtune-helper = "animtune.helper:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "animtune.__version__"}
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+build/
+dist/
+
+# Test / tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Debian build output
+/debian/.debhelper/
+/debian/files
+/debian/*.substvars
+/debian/animtune/
+
+# GNOME extension build artefacts
+extension/schemas/gschemas.compiled
+
+# Editors / OS
+.DS_Store
+*~
+.idea/
+.vscode/
