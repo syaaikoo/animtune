@@ -9,7 +9,12 @@ import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from .constants import EXTENSION_UUID, SYSTEMD_FILE
+from .constants import (
+    EXTENSION_UUID,
+    SYSTEM_EXTENSION_DIR,
+    SYSTEMD_FILE,
+    USER_EXTENSION_DIR,
+)
 from .systemd import list_dropins, read_dropin
 
 
@@ -201,11 +206,25 @@ def detect_renderer() -> RendererInfo:
     )
 
 
+def extension_installed() -> bool:
+    """Return True when the extension files exist for this user or system-wide."""
+    return any(
+        (directory / "metadata.json").is_file()
+        for directory in (USER_EXTENSION_DIR, SYSTEM_EXTENSION_DIR)
+    )
+
+
 def extension_state(uuid: str = EXTENSION_UUID) -> str:
-    """Return ENABLED, DISABLED, INSTALLED, ERROR or NOT_INSTALLED."""
+    """Return ENABLED, DISABLED, ERROR, INSTALLED or NOT_INSTALLED.
+
+    ``gnome-extensions info`` only knows about extensions loaded by the
+    running Shell.  After installing on Wayland the files exist but the Shell
+    cannot load them until the next login, so fall back to the filesystem and
+    report INSTALLED instead of NOT_INSTALLED.
+    """
     proc = _run(["gnome-extensions", "info", uuid])
     if proc is None or proc.returncode != 0:
-        return "NOT_INSTALLED"
+        return "INSTALLED" if extension_installed() else "NOT_INSTALLED"
 
     output = proc.stdout + proc.stderr
     if "State: ENABLED" in output:

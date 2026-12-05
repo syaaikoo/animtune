@@ -1,38 +1,49 @@
 # AnimTune
 
 [![CI](https://github.com/syaaikoo/animtune/actions/workflows/ci.yml/badge.svg)](https://github.com/syaaikoo/animtune/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/syaaikoo/animtune?color=blue)](https://github.com/syaaikoo/animtune/releases/latest)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
-AnimTune is a small Linux application for tuning **GNOME Shell animation speed**.
-It is built for the awkward cases: virtual machines, remote desktops, and
-machines without a usable 3D GPU where GNOME normally turns animations off and
-falls back to software rendering (`llvmpipe`).
+**Tune GNOME Shell animation speed — especially on machines without a 3D GPU.**
 
-It provides:
+AnimTune is a small Linux application for controlling GNOME Shell's animation
+slow-down factor. It is built for the awkward cases: virtual machines, remote
+desktops, and systems where GNOME falls back to software rendering (`llvmpipe`).
+It keeps animations smooth and controllable even when Mutter disables them by
+default.
 
-- a **GTK4 / libadwaita GUI**;
-- a **CLI** for scripts and minimal installs;
-- a **GNOME Shell extension** for live changes without logging out;
-- a **systemd user drop-in** for settings that survive a reboot;
-- an optional **llvmpipe tuning** helper (`LP_NUM_THREADS`);
-- a narrow, `pkexec`/`sudo` privileged helper for system-wide changes.
+<div align="center">
+  <table>
+    <tr>
+      <td><b>Dark mode</b></td>
+      <td><b>Light mode</b></td>
+    </tr>
+    <tr>
+      <td><img src="docs/assets/animtune-dark.png" width="380" alt="AnimTune dark mode"/></td>
+      <td><img src="docs/assets/animtune-light.png" width="380" alt="AnimTune light mode"/></td>
+    </tr>
+  </table>
+</div>
 
-The project targets **GNOME Shell 46–50** and Ubuntu 24.04–26.04.
+AnimTune provides:
 
-> **Animation factor semantics:** `1.0` is normal. Values above `1.0` make
-> animations slower; values below `1.0` make them faster.
+- **GTK4 / libadwaita GUI** — graphical control of animation speed and options.
+- **CLI** — `status`, `set`, `force`, `apply-system`, `install-extension`, and more.
+- **GNOME Shell extension** — applies `slow_down_factor` and `force_animations` live.
+- **systemd user drop-in** — settings that survive reboot (`GNOME_SHELL_SLOWDOWN_FACTOR`, `--force-animations`, llvmpipe tuning).
+- **llvmpipe tuning** — `GALLIUM_DRIVER=llvmpipe` and `LP_NUM_THREADS` for software rendering.
+- **Narrow privileged helper** — `pkexec` (polkit) by default, `sudo` fallback; fixed paths and validated arguments only.
 
-> **First install on Wayland:** GNOME Shell cannot reload extensions in place.
-> After `animtune install-extension`, log out and back in once.
+Targets **GNOME Shell 46–50** and **Ubuntu 24.04–26.04**. Works without a physical GPU.
 
 ---
 
-## Why this exists
+## Animation factor
 
-GNOME Shell disables animations when Mutter detects software rendering or a
-remote-access session. On a VM with a QXL display and llvmpipe, that means the
-shell feels abrupt even though the CPU can still render a slower, deliberate
-animation. The useful knobs are:
+`1.0` is normal speed. Values above `1.0` make animations slower; values below
+`1.0` make them faster. On software-rendered sessions (llvmpipe), a factor of
+`7–10` usually produces smooth slow-motion that helps the shell feel deliberate
+rather than abrupt.
 
 | Knob | Live | Persistent | Root needed |
 |---|---|---|---|
@@ -42,24 +53,24 @@ animation. The useful knobs are:
 | `gnome-shell --force-animations` | no, login only | systemd drop-in | yes |
 | `GALLIUM_DRIVER=llvmpipe` / `LP_NUM_THREADS` | no, login only | systemd drop-in | yes |
 
-AnimTune uses the extension for **live** changes and the systemd drop-in for
-**login-time** changes. They share one GSettings schema, so there is no custom
+The extension handles **live** changes; the systemd drop-in handles
+**login-time** changes. Both share one GSettings schema, so there is no custom
 D-Bus service to keep in sync.
 
 ---
 
 ## Installation
 
-### From a `.deb` (recommended for Ubuntu)
+### From `.deb` (recommended on Ubuntu)
 
-Download the latest `.deb` from the
-[releases page](https://github.com/syaaikoo/animtune/releases), then:
+Download the latest `.deb` from the [releases page](https://github.com/syaaikoo/animtune/releases), then:
 
 ```bash
 sudo apt install ./animtune_0.1.0_amd64.deb
-animtune install-extension        # install the Shell extension for your user
-# log out and back in once so GNOME Shell loads the extension
+animtune install-extension   # install the Shell extension for your user
+# Log out and back in once so GNOME Shell loads the extension
 animtune status
+animtune set 7 --force       # slow animations 7x, force them on
 ```
 
 Or install the extension for every user:
@@ -79,7 +90,7 @@ sudo apt install \
   libglib2.0-bin gnome-shell pkexec
 ```
 
-Build and install the package:
+Build and install:
 
 ```bash
 git clone https://github.com/syaaikoo/animtune.git
@@ -89,10 +100,10 @@ make deb
 sudo apt install ./dist/animtune_0.1.0_amd64.deb
 ```
 
-If `make` is not available, run `./packaging/build-deb.sh` directly after
+If `make` is unavailable, run `./packaging/build-deb.sh` directly after
 `PYTHONPATH=src python3 -m unittest discover -s tests`.
 
-For development without installing system-wide, run from the checkout:
+For development without installing system-wide:
 
 ```bash
 PYTHONPATH=src python3 -m animtune status
@@ -114,16 +125,17 @@ checkout and from `/usr/share/animtune/extension` when installed by the `.deb`.
 animtune-gui
 ```
 
-The window shows the detected GNOME version, session type, hardware/llvmpipe
-renderer, extension state, and whether animations are currently enabled. The
-main controls are:
+The window shows the detected GNOME version, session type, renderer
+(hardware vs llvmpipe software), extension state, and whether animations are
+currently enabled. Controls:
 
-- **Slowdown factor** — 0.1x to 50x with presets;
-- **Force animations** — keep animations alive under software rendering;
-- **llvmpipe threads** — optional `LP_NUM_THREADS` value for system-wide setup;
-- **Apply now** — write GSettings and let the extension react live;
-- **Write system config** — run the privileged helper through `pkexec`;
-- **Install extension** — copy the extension to the user directory;
+- **Slowdown factor** — 0.1× to 50× with presets (0.5×, 1×, 2×, 3×, 5×, 7×, 10×, 20×).
+- **Force animations** — keep animations alive under software rendering, VNC, or remote desktop.
+- **llvmpipe threads** — optional `LP_NUM_THREADS` for system-wide setup.
+- **Apply now** — write GSettings and let the extension react live.
+- **Write system config** — run the privileged helper through `pkexec`/`sudo`.
+- **Install extension** — copy the extension to the user directory.
+- **Reset** — factor 1.0, force off, threads 0.
 - **Copy report** — copy a diagnostics report for bug reports.
 
 ### CLI
@@ -177,24 +189,22 @@ Environment=LP_NUM_THREADS=4
 ```
 
 Log out and back in after changing the drop-in; environment variables cannot be
-injected into an already-running GNOME Shell.
+injected into an already-running GNOME Shell. Use the extension for live changes.
 
 ---
 
 ## How it works
 
 ```text
-┌──────────────────────────────────────────┐
-│ animtune-gui / animtune (GTK4 + CLI)     │
-└───────────────┬──────────────────────────┘
+animtune-gui / animtune (GTK4 + CLI)
                 │ GSettings (live)        │ pkexec / sudo
                 ▼                         ▼
-┌──────────────────────────────────┐  ┌──────────────────────────────┐
-│ GNOME Shell extension            │  │ animtune-helper (root)        │
-│  - slow_down_factor              │  │  - write systemd drop-in      │
-│  - force_animations              │  │  - install packaged extension │
-│  - react to GSettings changes    │  │  - fixed paths, validated args│
-└──────────────────────────────────┘  └──────────────────────────────┘
+┌──────────────────────────────┐  ┌──────────────────────────────┐
+│ GNOME Shell extension        │  │ animtune-helper (root)       │
+│  - slow_down_factor          │  │  - write systemd drop-in     │
+│  - force_animations          │  │  - install packaged extension│
+│  - react to GSettings changes│  │  - fixed paths, validated args│
+└──────────────────────────────┘  └──────────────────────────────┘
                 │
                 ▼
         St.Settings / ShellGlobal
@@ -271,13 +281,11 @@ Detection and CLI were exercised on:
 
 ### Animations are still disabled
 
-1. Check `animtune status`. `AnimationsEnabled` should be `ya`/`true`.
-2. Make sure the extension state is `ENABLED`.
-3. On Wayland, a newly installed extension is only loaded after a full
-   logout/login (GNOME Shell cannot reload extensions in place).
-4. On GNOME 46–48, `--force-animations` may be unavailable; the extension
-   fallback should still force animations on. Update GNOME or use the
-   extension path.
+1. Check `animtune status`. `AnimationsEnabled` should be `true`.
+2. Make sure the extension state is `ENABLED` (or `INSTALLED` after a fresh
+   install — log out and back in on Wayland).
+3. On GNOME 46–48, `--force-animations` may be unavailable; the extension
+   fallback should still force animations on.
 
 ### `pkexec` fails or no authentication agent is available
 
@@ -291,10 +299,6 @@ animtune set 7 --force --system --sudo
 
 Environment variables are read by GNOME Shell at startup. There is no safe way
 to change them in a running process; the extension is the live path.
-
-### I want animations faster, not slower
-
-Use a factor below `1.0`, for example `animtune set 0.7`.
 
 ### How do I undo everything?
 
@@ -313,8 +317,6 @@ sudo apt remove animtune
 - GDM/login-screen tuning is not included in 0.1.0.
 - Flatpak packaging is not supported because the app needs to install a Shell
   extension and a systemd drop-in.
-- UI strings are currently Indonesian; gettext scaffolding is present in the
-  extension metadata for future translations.
 - Planned: translations, X11-specific testing, a system-wide mode for all
   users, and a small animation preview.
 

@@ -122,12 +122,16 @@ if HAS_GTK:
 
             preset_row = Adw.ActionRow(title="Preset")
             preset_row.set_activatable(False)
+            preset_row.set_title_lines(1)
             preset_box = Gtk.Box(
-                orientation=Gtk.Orientation.HORIZONTAL, spacing=6
+                orientation=Gtk.Orientation.HORIZONTAL, spacing=2
             )
+            preset_box.set_halign(Gtk.Align.END)
             for preset in FACTOR_PRESETS:
-                button = Gtk.Button(label=f"{preset:g}x")
-                button.add_css_class("pill")
+                button = Gtk.Button(label=f"{preset:g}×")
+                button.add_css_class("flat")
+                button.set_valign(Gtk.Align.CENTER)
+                button.set_tooltip_text(f"Set factor to {preset:g}")
                 button.connect(
                     "clicked",
                     lambda _button, value=preset: self._factor_row.set_property(
@@ -283,6 +287,10 @@ if HAS_GTK:
                     self._banner.set_title(
                         "Extension terpasang tapi nonaktif — aktifkan lewat "
                         "Extensions atau logout/login."
+                    )
+                elif state == "INSTALLED":
+                    self._banner.set_title(
+                        "Extension terpasang — logout/login sekali agar aktif."
                     )
                 else:
                     self._banner.set_title(
