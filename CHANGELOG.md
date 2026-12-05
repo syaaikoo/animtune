@@ -4,6 +4,22 @@ All notable changes to AnimTune are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-05
+
+### Added
+
+- New app icon: modern control-dial design (play triangle, speed dial ring,
+  motion lines).
+- Professional README: feature table, quick start, CLI reference, architecture
+  diagram, security model, troubleshooting, dark/light GUI screenshots.
+
+### Changed
+
+- GUI: compact preset chips (0.5× … 20×), flat button styling, `INSTALLED`
+  banner state for freshly installed extensions.
+- Detection: reports `INSTALLED` (not `NOT_INSTALLED`) when extension files
+  exist but `gnome-extensions` cannot list them yet (post-install on Wayland).
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
